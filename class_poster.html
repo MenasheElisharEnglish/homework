@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Poster (cloud)</title>
+<style>
+:root{--ink:#1f2a44;--mut:#6b7691;--bg:#f4f6fa;--card:#fff;--line:#dde2ec;--hl:#ffd84d;--go:#1f8f5f;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;min-height:100vh}
+aside{width:250px;background:var(--ink);color:#fff;padding:18px 14px;flex:none}
+aside h1{font-size:18px;margin:0 0 14px}
+#groups{list-style:none;margin:0 0 12px;padding:0}
+#groups li{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:6px;cursor:pointer;margin-bottom:2px}
+#groups li:hover{background:#2c3a5e}
+#groups li.on{background:var(--hl);color:var(--ink);font-weight:600}
+.n{font-size:12px;background:#ffffff30;border-radius:10px;padding:0 8px}
+li.on .n{background:#1f2a4425}
+#groups li.gr{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-top:10px;padding:6px 10px}
+#groups li.gr.on{opacity:1}
+#groups li.cl{padding-left:22px}
+#groups li.nog{cursor:default}#groups li.nog:hover{background:none}
+select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff;cursor:pointer}
+select:hover{border-color:var(--ink)}
+.th.sm{height:72px;cursor:pointer}
+.th.sel{outline:3px solid var(--go);outline-offset:1px}
+.cap{font-size:11px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.lbl{width:140px;font-size:12px;padding:3px 6px}
+.keep{position:absolute;top:2px;left:2px;padding:0 6px;line-height:18px}
+.card.setup{background:#eef7f0;border-color:#c9e2d0}
+.addrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.addrow input{flex:1;min-width:140px;max-width:280px}
+.addrow .l{width:84px;font-weight:600;font-size:14px}
+h3{margin:22px 0 2px;font-size:16px}
+main{flex:1;padding:22px 28px;max-width:900px}
+h2{margin:0 0 4px}
+.mut{color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:#fff;width:100%}
+textarea{resize:vertical;margin:8px 0;unicode-bidi:plaintext}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+aside button{background:var(--hl);border:0;color:var(--ink);font-weight:600}
+aside input{color:var(--ink);background:#fff}
+.chip{width:130px;height:96px;border:1px solid var(--line);border-radius:6px;background:#fff7f6;padding:8px;display:flex;flex-direction:column;justify-content:space-between;cursor:grab;overflow:hidden;font-size:12px}
+.chip b{color:var(--bad)}
+.chip span{word-break:break-all;line-height:1.2}
+.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:5px 11px;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+button.x{color:var(--bad)}
+.drop{border:2px dashed var(--line);border-radius:8px;padding:12px;text-align:center;color:var(--mut)}
+.drop.over{border-color:var(--ink);background:#fffbe6}
+.strip{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.post{background:#fff8e1;border:1px solid #f1d98a;border-left:6px solid var(--hl);box-shadow:0 2px 8px #c9a22722;padding:16px 18px}
+.post .ph{font-size:18px;display:block}
+.post.edit{background:#fff1e0;border-color:#f3c48f;border-left-color:#f39c38}
+.sec{font-weight:600;font-size:13px;margin:10px 0 4px}
+.pimg{border:2px dashed #e6cf86;border-radius:8px;padding:10px;background:#fff}
+.pimg.over{border-color:var(--ink);background:#fffbe6}
+.pimg .strip{margin:0}.pimg .strip:empty{display:none}
+.libp{background:#eaf1fb;border-color:#c9d8ee}
+.libp .drop{border-color:#b6c9e6;background:#f5f9fe;font-size:14px}
+.ti{display:flex;flex-direction:column;gap:4px;align-items:center;position:relative}
+.th{height:96px;max-width:160px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:grab}
+.rm{position:absolute;top:2px;right:2px;padding:0 6px;line-height:18px}
+.txt{white-space:pre-wrap;margin:8px 0;unicode-bidi:plaintext;text-align:start}
+.tag{font-size:12px;background:#eef1f7;border-radius:10px;padding:1px 9px;color:var(--mut)}
+.tag.ok{background:#dff3e8;color:var(--go)}
+.tag.due{background:#fdecea;color:var(--bad);font-weight:600}
+.tip{font-size:13px;color:var(--mut);background:#fffbe6;border-left:3px solid var(--hl);padding:6px 10px;margin:10px 0}
+#pv{position:fixed;inset:0;background:#1f2a44cc;display:flex;flex-direction:column;align-items:center;padding:16px;gap:10px;z-index:10}
+#pv .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:8px;padding:8px 12px;width:100%;max-width:1000px}
+#pv .bar button.on{background:var(--ink);color:#fff}
+#pv iframe{flex:1;width:100%;max-width:1000px;border:0;border-radius:10px;background:#fff;box-shadow:0 8px 30px #0006;transition:max-width .2s}
+#pv.phone iframe{max-width:390px}
+#sync{font-size:13px;margin-top:16px;padding:0 10px;opacity:.85}#sync.bad{background:var(--bad);opacity:1;border-radius:6px;padding:8px 10px}#sync button{margin-top:6px;display:block}
+.th.wait{min-width:72px;background:#eef1f7}
+#ask{position:fixed;inset:0;background:#1f2a44cc;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}#ask .card{max-width:520px}
+#toast{z-index:30;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--go);color:#fff;padding:8px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+#toast.bad{background:var(--bad)}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Class Poster <small style="font-weight:400;opacity:.6;font-size:12px">cloud v1</small></h1>
+  <ul id="groups"></ul>
+  <div id="sync"></div>
+</aside>
+<main id="main"></main>
+<div id="toast"></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s);
+const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k.startsWith('on'))e[k]=a[k];else if(k==='class')e.className=a[k];else e.setAttribute(k,a[k])}c.flat().forEach(x=>e.append(x==null||x===false?'':x.nodeType?x:String(x)));return e};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const blank=()=>({title:'',text:'',images:[],when:today(),due:'',show:true});
+const dmy=s=>s?s.split('-').reverse().join('/'):''; /* 2026-12-07 -> 07/12/2026 */
+const empty=()=>({groups:[],posts:[],grades:[],auto:true,site:''});
+let S=empty(),set={owner:'',repo:'',data:'',token:''},online=false,cur='all',draft=blank();
+const grade=id=>id&&S.grades.find(x=>x.id===id);
+const baseName=f=>(f.name||'').replace(/\.[^.]+$/,'').replace(/^image$/i,'');
+
+/* ---------- storage ----------
+   The master copy is data.json + images/ in the PRIVATE repository. This browser keeps only the connection
+   settings (with the token) and, until GitHub confirms a save, a copy of that unsaved edit.
+   An image is a reference {f:'images/<hash>.jpg',type,name}; its bytes are fetched when needed. */
+const db=new Promise((ok,no)=>{const r=indexedDB.open('classposter-cloud',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const idbGet=async k=>{const d=await db;return new Promise((ok,no)=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
+const idbTx=async fn=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('k','readwrite');fn(t.objectStore('k'));t.oncomplete=()=>ok();t.onabort=t.onerror=()=>no(t.error)})};
+
+/* bytes in memory, object URLs, files known to be in the repository, files in the local unsaved copy */
+const mem=new Map(),urls=new Map(),sent=new Set(),kept=new Set();
+const refsOf=s=>[...s.grades.flatMap(g=>g.images.map(i=>i.img)),...s.posts.flatMap(p=>p.images)];
+const has=(l,r)=>l.some(x=>x.f===r.f);
+async function ref(b,name=b.name||''){ /* the name comes from the content, so the same image is stored once */
+  const pdf=isPdf(b),ext=pdf?'pdf':((b.type.split('/')[1]||'png').replace('jpeg','jpg').replace(/\+.*/,'').replace(/[^a-z0-9]/g,'')||'png'),f='images/'+await hash(b)+'.'+ext;
+  if(!(mem.get(f) instanceof Blob))mem.set(f,b);
+  return {f,type:b.type||(pdf?'application/pdf':''),name};
+}
+function bytes(r){
+  if(!mem.has(r.f)){
+    const p=(async()=>{let b=sent.has(r.f)?null:await idbGet('b:'+r.f);b=b||await api('GET',set.data,'/contents/'+r.f,null,true);
+      if(!b)throw new Error('a file is missing from the private repository');b=new Blob([b],{type:r.type});mem.set(r.f,b);return b})();
+    mem.set(r.f,p);p.catch(()=>mem.delete(r.f))}
+  return Promise.resolve(mem.get(r.f));
+}
+async function urlOf(r){const b=await bytes(r);if(!urls.has(r.f))urls.set(r.f,URL.createObjectURL(b));return urls.get(r.f)}
+/* images load only when they scroll into view */
+const want=new WeakMap(),seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const im=e.target,r=want.get(im);seen.unobserve(im);
+  urlOf(r).then(u=>{im.src=u;im.classList.remove('wait')},()=>{im.alt='Could not load';im.title='Could not load this image. Reload the page to try again.'})}),{rootMargin:'300px'});
+function show(im,r){if(urls.has(r.f))im.src=urls.get(r.f);else{im.classList.add('wait');want.set(im,r);seen.observe(im)}return im}
+
+/* saving: the screen updates at once, the upload follows in the background */
+let base=null,ver=0,saved=0,pushing=null,saveT,checked=0,run=0;
+const past=new Set(),tried=new Set(); /* versions of data.json we have moved on from / tried to write */
+const repoKey=()=>(set.owner+'/'+set.data).toLowerCase();
+const pack=s=>JSON.stringify({app:'class-poster-cloud',version:1,saved:new Date().toISOString(),site:s.site,auto:s.auto,grades:s.grades,groups:s.groups,posts:s.posts},null,1);
+function unpack(t){let d;try{d=JSON.parse(t)}catch{}
+  if(d?.app!=='class-poster-cloud'||![d.grades,d.groups,d.posts].every(Array.isArray))throw new Error('data.json in the private repository is damaged or is not a Class Poster file. Nothing was changed. An earlier version can be brought back from its history on GitHub');
+  return {site:d.site||'',auto:d.auto!==false,grades:d.grades,groups:d.groups,posts:d.posts,saved:d.saved}}
+function sync(m,bad){const e=$('#sync');e.className=bad?'bad':'';e.replaceChildren(m);if(bad)e.append(h('button',{onclick:()=>online?flush():start()},'Try again'))}
+async function gitSha(t){const b=new TextEncoder().encode(t),p=new TextEncoder().encode('blob '+b.length+'\0'),a=new Uint8Array(p.length+b.length);a.set(p);a.set(b,p.length);return [...new Uint8Array(await crypto.subtle.digest('SHA-1',a))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function readData(){
+  const r=await api('GET',set.data,'/contents/data.json');if(!r)return null;
+  const c=r.content?r:await api('GET',set.data,'/git/blobs/'+r.sha); /* over 1 MB the content comes separately */
+  return {sha:r.sha,text:new TextDecoder().decode(Uint8Array.from(atob(c.content.replace(/\s/g,'')),x=>x.charCodeAt(0)))};
+}
+function adopt(d){const s=d?unpack(d.text):empty();if(base)past.add(base);base=d?d.sha:null;S=s;refsOf(S).forEach(r=>sent.add(r.f))}
+
+async function save(){
+  ver++;sync('Saving…');clearTimeout(saveT);saveT=setTimeout(flush,600);
+  try{const rec={key:repoKey(),base,text:pack(S)},add=refsOf(S).filter(r=>!sent.has(r.f)&&!kept.has(r.f)&&mem.get(r.f) instanceof Blob);
+    await idbTx(o=>{o.put(rec,'pending');add.forEach(r=>{o.put(mem.get(r.f),'b:'+r.f);kept.add(r.f)})});
+  }catch(e){kept.clear();console.warn('No local copy of the unsaved edit',e)}
+}
+const dropPending=()=>idbTx(o=>{kept.clear();o.delete('pending');o.delete(IDBKeyRange.bound('b:','b:\uffff'))}).catch(()=>{});
+function flush(){
+  clearTimeout(saveT);if(!online)return Promise.resolve(false);
+  return pushing||=(async()=>{
+    try{
+      do{while(saved!==ver){const v=ver;await pushOnce();saved=v}await dropPending()}while(saved!==ver);
+      sync('✓ Saved');return true;
+    }catch(e){const m=await netErr(e);sync('Not saved yet: '+m+'. Your changes are kept on this computer.',1);saveT=setTimeout(flush,30000);return false}
+    finally{pushing=null}
+  })();
+}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+/* add a file; "already exists" is fine because names come from the content */
+async function putNew(repo,path,blob){
+  const content=await b64(blob);
+  for(let n=0;;n++)try{return await api('PUT',repo,'/contents/'+path,{message:'Add file',content})}
+  catch(e){if(e.status===422&&/sha/i.test(e.message))return;if(e.status!==409||n>3)throw e;await pause(700*(n+1))}
+}
+async function pushOnce(){
+  const text=pack(S),todo=[...new Map(refsOf(S).filter(r=>!sent.has(r.f)).map(r=>[r.f,r])).values()];
+  for(const [i,r] of todo.entries()){
+    sync('Saving… file '+(i+1)+' of '+todo.length);
+    const b=mem.get(r.f) instanceof Blob?mem.get(r.f):await idbGet('b:'+r.f);
+    if(b)await putNew(set.data,r.f,b);else await bytes(r); /* no local bytes: it must already be there */
+    sent.add(r.f);
+  }
+  sync('Saving…');const content=await b64(new Blob([text]));tried.add(await gitSha(text));
+  for(let n=0;;n++){
+    try{const r=await api('PUT',set.data,'/contents/data.json',{message:'Save',content,...(base?{sha:base}:{})});if(base)past.add(base);base=r.content.sha;return}
+    catch(e){
+      if(e.status!==409&&e.status!==422||n>4)throw e;
+      const d=await readData();
+      if((d?.sha??null)===base){await pause(700*(n+1));continue} /* GitHub was busy, nothing changed */
+      if(d&&tried.has(d.sha)){base=d.sha;continue} /* our own earlier save did arrive */
+      if(await askConflict(d)==='mine'){base=d?d.sha:null;continue}
+      adopt(d);render();return;
+    }
+  }
+}
+function askConflict(d){return new Promise(ok=>{
+  let when='';try{const t=unpack(d.text).saved;if(t)when=' ('+new Date(t).toLocaleString()+')'}catch{}
+  const pick=x=>{o.remove();ok(x)};
+  const o=h('div',{id:'ask'},h('div',{class:'card'},h('b',{},'Something was also changed on another computer'+when),
+    h('p',{},'Only one version can be kept. Which one?'),
+    h('div',{class:'row'},h('button',{class:'p',onclick:()=>pick('theirs')},'Use the other computer\'s version'),h('button',{onclick:()=>pick('mine')},'Keep this computer\'s version')),
+    h('p',{class:'mut',style:'font-size:13px;margin-bottom:0'},'Using the other version drops the changes made here that were not saved yet. Keeping this one replaces what was saved on the other computer (it can still be found in the repository\'s history on GitHub).')));
+  document.body.append(o)})}
+/* coming back to this tab: pick up what another computer saved */
+async function refresh(){
+  if(!online||pushing||saved!==ver||Date.now()-checked<15000)return;checked=Date.now();
+  try{const v=ver,d=await readData();
+    if(!online||!d||d.sha===base||past.has(d.sha)||v!==ver||pushing)return;
+    const one=()=>JSON.stringify(S.posts.find(p=>p.id===draft.id)),was=draft.id&&one();
+    adopt(d);render();if(draft.id&&one()!==was)toast('The post you are editing was also changed on another computer. Saving will replace that change.',1);else toast('Loaded newer changes from another computer');
+  }catch{}
+}
+addEventListener('focus',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+addEventListener('beforeunload',e=>{if(saved!==ver)e.preventDefault()});
+
+/* open: always read the latest data from GitHub */
+async function start(){
+  if(!(set.owner&&set.data&&set.token)){cur='set';return render()}
+  const me=++run;sync('Loading…');if(cur!=='set')$('#main').replaceChildren(h('p',{class:'mut'},'Loading…'));
+  try{
+    const d=await readData();
+    if(!d&&!await api('GET',set.data,''))throw new Error('the private repository "'+set.owner+'/'+set.data+'" was not found, or the token is not allowed to see it');
+    const p=await idbGet('pending');if(me!==run)return;
+    sent.clear();adopt(d);
+    if(p&&p.key===repoKey()){
+      const s=unpack(p.text);
+      if(d&&await gitSha(p.text)===d.sha)await dropPending(); /* it had arrived after all */
+      else if(p.base===base||await askConflict(d)==='mine'){S=s;ver++}
+      else await dropPending();
+    }
+    online=true;checked=Date.now();render();
+    if(saved!==ver)flush();else sync('✓ Saved');
+  }catch(e){
+    const m=await netErr(e);if(me!==run)return;
+    online=false;S=empty();sync('Not connected',1);
+    if(cur==='set')return render();
+    renderSide();$('#main').replaceChildren(h('h2',{},'Could not load your classes'),h('p',{},m+'.'),h('div',{class:'row'},h('button',{class:'p',onclick:start},'Try again'),h('button',{onclick:()=>go('set')},'Open Settings')));
+  }
+}
+
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='show'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',4000)}
+
+const ord=(a,b)=>(a.when||'9999').localeCompare(b.when||'9999')||a.created-b.created;
+const cnt=gid=>S.posts.filter(p=>p.gid===gid).length;
+
+function renderSide(){
+  const ul=$('#groups');ul.replaceChildren();
+  const li=(id,label,n,cls='',st='')=>h('li',{class:(cur===id?'on ':'')+cls,style:st,onclick:()=>go(id)},label,n==null?'':h('span',{class:'n'},n));
+  if(!online){ul.append(li('all','All posts'),li('set','Settings',null,'','margin-top:10px'));return}
+  ul.append(li('all','All posts',S.posts.length));
+  S.grades.forEach(gr=>{ul.append(li('grade:'+gr.id,gr.name,null,'gr'));S.groups.filter(g=>g.grade===gr.id).forEach(g=>ul.append(li(g.id,g.name,cnt(g.id),'cl')))});
+  const loose=S.groups.filter(g=>!grade(g.grade));
+  if(loose.length&&S.grades.length)ul.append(h('li',{class:'gr nog'},'No grade'));
+  loose.forEach(g=>ul.append(li(g.id,g.name,cnt(g.id),S.grades.length?'cl':'')));
+  ul.append(li('set','Settings',null,'','margin-top:10px'));
+}
+function go(id){cur=id;draft=blank();if(!online&&id!=='set')return start();render()}
+
+function render(){
+  renderSide();const m=$('#main');m.replaceChildren();
+  if(cur==='set')return settings(m);
+  if(cur.startsWith('grade:'))return gradePage(m,grade(cur.slice(6)));
+  if(cur==='all'){
+    m.append(h('h2',{},'All posts'),h('div',{class:'mut'},'Every post in every class, ordered by date.'));
+    const l=S.posts.slice().sort(ord);
+    if(!S.grades.length&&!S.groups.length&&!l.length)moveCard(m);
+    if(!l.length)m.append(S.groups.length?h('p',{class:'mut'},'No posts yet. Pick a class on the left to write one.'):h('div',{class:'row',style:'margin-top:12px'},h('span',{class:'mut'},'Start by adding your grades and classes.'),h('button',{class:'p',onclick:()=>{go('set');setTimeout(()=>$('#setgi')?.focus())}},'Add grades & classes')));
+    l.forEach(p=>m.append(card(p,true)));return;
+  }
+  const g=S.groups.find(x=>x.id===cur);
+  if(!g){cur='all';return render()}
+  let gs='';
+  if(S.grades.length){gs=h('select',{title:'Grade this class belongs to',onchange:async()=>{if(gs.value)g.grade=gs.value;else delete g.grade;await save();render()}},h('option',{value:''},'No grade'),...S.grades.map(x=>h('option',{value:x.id},x.name)));gs.value=grade(g.grade)?g.grade:''}
+  m.append(h('div',{class:'row'},h('h2',{},g.name),
+    gs?h('label',{class:'row',style:'gap:4px'},h('span',{class:'mut'},'Grade'),gs):'',
+    h('button',{onclick:()=>{const n=prompt('Class name',g.name);if(n&&n.trim()){g.name=n.trim();save();render()}}},'Rename'),
+    h('button',{class:'x',onclick:async()=>{if(!confirm('Delete "'+g.name+'" and all its posts?'))return;S.groups=S.groups.filter(x=>x!==g);S.posts=S.posts.filter(p=>p.gid!==g.id);await save();unpublish(g);go('all')}},'Delete class')));
+  m.append(pubCard(g),...editor(g));
+  const l=S.posts.filter(p=>p.gid===g.id).sort(ord);
+  if(!l.length)m.append(h('p',{class:'mut',style:'margin-top:18px'},'No posts for this class yet.'));
+  l.forEach(p=>m.append(card(p)));
+}
+
+/* ---------- grade page: classes + shared image library ---------- */
+function gradePage(m,gr){
+  if(!gr){cur='all';return render()}
+  const cls=S.groups.filter(g=>g.grade===gr.id);
+  m.append(h('div',{class:'row'},h('h2',{},gr.name),
+    h('button',{onclick:()=>{const n=prompt('Grade name',gr.name);if(n&&n.trim()){gr.name=n.trim();save();render()}}},'Rename'),
+    h('button',{class:'x',onclick:async()=>{if(!confirm('Delete grade "'+gr.name+'"?'+(gr.images.length?' Its '+gr.images.length+' library image(s) will be deleted.':'')+' Its classes and their posts are kept.'))return;S.grades=S.grades.filter(x=>x!==gr);cls.forEach(g=>delete g.grade);await save();go('all')}},'Delete grade')));
+  m.append(h('div',{class:'mut'},...(cls.length?['Classes: ',...cls.map((g,i)=>[i?', ':'',h('a',{href:'#',onclick:e=>{e.preventDefault();go(g.id)}},g.name)])]:['No classes in this grade yet. Add them in Settings → Grades & classes.'])));
+  const fi=h('input',{type:'file',accept:'image/*',multiple:'multiple',style:'display:none',onchange:()=>{addLib(gr,fi.files);fi.value=''}});
+  const dz=h('div',{class:'drop',id:'lz'},'Drop book covers or other images here, paste with Ctrl+V, or ',h('button',{onclick:()=>fi.click()},'choose files'));
+  dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
+  dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');addLib(gr,e.dataTransfer.files)};
+  const s=h('div',{class:'strip'});
+  gr.images.forEach(it=>{
+    const im=show(h('img',{class:'th'}),it.img);im.draggable=false;
+    const nm=h('input',{class:'lbl',placeholder:'Label, e.g. book name'});nm.value=it.name||'';nm.onchange=()=>{it.name=nm.value.trim();save()};
+    s.append(h('div',{class:'ti'},im,nm,h('button',{class:'rm x',title:'Delete from library',onclick:async()=>{if(!confirm('Delete '+(it.name?'"'+it.name+'"':'this image')+' from the '+gr.name+' library? Posts that already use it keep it.'))return;gr.images=gr.images.filter(x=>x!==it);await save();render()}},'×')));
+  });
+  m.append(h('div',{class:'card'},h('b',{},gr.name+' image library'),
+    h('div',{class:'mut',style:'font-size:13px'},'Book covers and other images you reuse. They show up in the post editor of every '+gr.name+' class, so you can add one with a click.'),
+    h('div',{style:'height:8px'}),dz,fi,gr.images.length?s:h('p',{class:'mut'},'No images yet.')));
+}
+async function addLib(gr,fs,after=render){
+  const l=[];for(const f of [...fs])if(f.type.startsWith('image/')&&fits(f))l.push({id:uid(),name:baseName(f),img:await ref(f)});
+  gr=grade(gr.id);if(!gr)return;gr.images.push(...l);const n=l.length;
+  if(n){await save();after();toast(n+' image'+(n>1?'s':'')+' added to the '+gr.name+' library')}
+}
+
+const dropTarget=(el,fn)=>{el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');el.ondrop=e=>{e.preventDefault();el.classList.remove('over');fn(e.dataTransfer.files)}};
+/* returns two separate blocks: the post being written, and the grade's shared image library */
+function editor(g){
+  const gr=grade(g.grade);
+  const ti=h('input',{placeholder:'Title, e.g. Unit 5 homework'});ti.value=draft.title;ti.oninput=()=>draft.title=ti.value;
+  const tx=h('textarea',{dir:'auto',rows:'5',placeholder:'Assignment text'});tx.value=draft.text;tx.oninput=()=>draft.text=tx.value;
+  const dt=h('input',{type:'date',style:'width:auto'});dt.value=draft.when;dt.onchange=()=>draft.when=dt.value;
+  const du=h('input',{type:'date',style:'width:auto'});du.value=draft.due||'';du.onchange=()=>draft.due=du.value;
+  const fi=h('input',{type:'file',accept:'image/*,application/pdf,.pdf',multiple:'multiple',style:'display:none',onchange:()=>{addFiles(fi.files);fi.value=''}});
+  /* images attached to THIS post, right under the text; also a drop target for one-off images */
+  const pz=h('div',{class:'pimg',id:'dz'},h('div',{class:'strip',id:'dstrip'}),h('div',{class:'row',style:'justify-content:center;margin-top:6px;font-size:13px'},h('span',{class:'mut',id:'pzhint'}),h('button',{style:'font-size:13px;padding:2px 10px',onclick:()=>fi.click()},'Choose files')));
+  dropTarget(pz,addFiles);
+  const c=h('div',{class:'card post'+(draft.id?' edit':'')},h('b',{class:'ph'},draft.id?'✏️ Editing: '+(draft.title||'(untitled)'):'✏️ New post for '+g.name+(draft.from?' (copied from '+draft.from+')':'')),h('div',{style:'height:8px'}),ti,tx,
+    h('div',{class:'sec'},'Images in this post'),pz,fi,
+    h('div',{class:'row',style:'margin-top:12px'},h('span',{class:'mut'},'Posted date'),dt,h('span',{class:'mut',style:'margin-left:14px'},'Due by (optional)'),du,(()=>{const sw=h('input',{type:'checkbox',style:'width:auto'});sw.checked=!!draft.show;sw.onchange=()=>draft.show=sw.checked;return h('label',{class:'row',style:'margin-left:14px'},sw,'Show on class web page')})()),
+    h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'p',onclick:()=>savePost(g)},draft.id?'Save changes':'Save post'),draft.id||draft.from?h('button',{onclick:()=>{draft=blank();render()}},'Cancel'):'',h('span',{class:'mut',style:'font-size:13px'},'or press Ctrl+Enter'),h('button',{style:'margin-left:auto',title:'See the class page as students will, including this post',onclick:()=>preview(g)},'👁 Preview page')));
+  c.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();savePost(g)}};
+  /* the shared library: its own tinted panel, not part of any post */
+  const lp=h('div',{class:'card libp'});
+  if(!gr)lp.append(h('div',{class:'sec',style:'margin-top:0'},'Image library'),h('div',{class:'mut',style:'font-size:13px'},S.grades.length?'Put this class in a grade (top of the page) to get a shared library for book covers and other images you reuse.':'Create a grade in Settings to get a shared library for book covers and other images you reuse.'));
+  else{
+    const lf=h('input',{type:'file',accept:'image/*',multiple:'multiple',style:'display:none',onchange:()=>{addLib(gr,lf.files,drawDraft);lf.value=''}});
+    const lz=h('div',{class:'drop',id:'elz'},'Drop images here to save them in the '+gr.name+' library, or ',h('button',{onclick:()=>lf.click()},'choose files'));
+    dropTarget(lz,f=>addLib(gr,f,drawDraft));
+    lp.append(h('div',{class:'row',style:'justify-content:space-between'},h('div',{class:'sec',style:'margin:0'},'📚 '+gr.name+' image library'),h('a',{href:'#',style:'font-size:13px',onclick:e=>{e.preventDefault();go('grade:'+gr.id)}},'Manage library')),
+      h('div',{class:'mut',style:'font-size:13px'},'Shared by all '+gr.name+' classes. Click an image to add it to the post above; click again to take it out.'),
+      h('div',{id:'lib'}),lz,lf);
+  }
+  setTimeout(()=>{drawDraft();if(!draft.id&&!draft.title&&!draft.text)ti.focus({preventScroll:true})});
+  return [c,lp];
+}
+function drawDraft(){
+  const s=$('#dstrip');if(!s)return;s.replaceChildren();
+  const gr=grade(S.groups.find(x=>x.id===cur)?.grade),inLib=b=>gr&&gr.images.some(it=>it.img.f===b.f);
+  draft.images.forEach((b,i)=>{const pdf=isPdf(b),im=pdf?chip(b):h('img',{class:'th'});if(!pdf){show(im,b);im.draggable=false}
+    const keep=gr&&!pdf&&!inLib(b)?h('button',{class:'keep',title:'Also save this image in the '+gr.name+' library',onclick:async()=>{gr.images.push({id:uid(),name:baseName(b),img:b});await save();drawDraft();toast('Saved in the '+gr.name+' library')}},'☆'):'';
+    s.append(h('div',{class:'ti'},im,keep,h('button',{class:'rm x',title:'Remove from this post',onclick:()=>{draft.images.splice(i,1);drawDraft()}},'×')))});
+  const hint=$('#pzhint');if(hint)hint.textContent=draft.images.length?'Add more: drop here, paste with Ctrl+V, or':'No images yet. Drop images or PDFs here, paste with Ctrl+V'+(gr?', pick from the library below,':'')+' or';
+  /* the class's grade library: click to add/remove */
+  const L=$('#lib');if(!L||!gr)return;L.replaceChildren();
+  if(!gr.images.length)return L.append(h('p',{class:'mut',style:'font-size:13px;margin:8px 0'},'The library is empty. Drop book covers below, or click ☆ on an image in the post to save it here.'));
+  const ls=h('div',{class:'strip'});
+  gr.images.forEach(it=>{const on=has(draft.images,it.img),im=show(h('img',{class:'th sm'+(on?' sel':'')}),it.img);im.draggable=false;
+    ls.append(h('div',{class:'ti',title:on?'In the post. Click to take it out':'Click to add to the post',onclick:()=>{const i=draft.images.findIndex(x=>x.f===it.img.f);i<0?draft.images.push(it.img):draft.images.splice(i,1);drawDraft()}},im,h('span',{class:'cap'},on?'✓ In post':it.name||'')))});
+  L.append(ls);
+}
+const isPdf=b=>b.type==='application/pdf'||/\.pdf$/i.test(b.name||'');
+const chip=b=>h('div',{class:'chip'},h('b',{},'PDF'),h('span',{},b.name||'document.pdf'));
+const fits=f=>f.size<=50e6||(toast('"'+(f.name||'This file')+'" is over 50 MB, which is too big to store',1),false);
+async function addFiles(fs){const d=draft;for(const f of [...fs])if((f.type.startsWith('image/')||isPdf(f))&&fits(f)){const r=await ref(f);if(!has(d.images,r))d.images.push(r)}drawDraft()}
+['dragover','drop'].forEach(t=>window.addEventListener(t,e=>{if(e.dataTransfer?.types?.includes('Files'))e.preventDefault()}));
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith('image/'));if(!f.length)return;
+  if($('#lz')){e.preventDefault();addLib(grade(cur.slice(6)),f)}else if($('#dz')){e.preventDefault();addFiles(f)}});
+
+async function savePost(g){
+  if(!draft.text.trim()&&!draft.images.length)return toast('Add text or an image first',1);
+  const p={id:draft.id||uid(),gid:g.id,title:draft.title.trim(),text:draft.text,images:draft.images,when:draft.when,due:draft.due||'',show:draft.show,created:draft.created||Date.now()};
+  const i=S.posts.findIndex(x=>x.id===p.id);i<0?S.posts.push(p):S.posts[i]=p;
+  draft=blank();await save();render();touch(g.id);
+}
+
+function card(p,showG){
+  const g=S.groups.find(x=>x.id===p.gid);
+  const c=h('div',{class:'card'});
+  c.append(h('div',{class:'row'},h('b',{},p.title||'(untitled)'),showG&&g?h('span',{class:'tag'},'for '+g.name):'',p.when?h('span',{class:'tag'},'Posted '+dmy(p.when)):'',p.due?h('span',{class:'tag due'},'Due by '+dmy(p.due)):'',p.show?h('span',{class:'tag ok'},'On page'):''));
+  if(p.text)c.append(h('div',{class:'txt',dir:'auto'},p.text));
+  if(p.images.length){
+    const s=h('div',{class:'strip'});
+    p.images.forEach((b,i)=>{
+      const ext=(b.type.split('/')[1]||'png').replace('jpeg','jpg'),name=((p.title||'image').replace(/[^\w\u0590-\u05FF-]+/g,'-'))+'-'+(i+1)+'.'+ext;
+      const pdf=isPdf(b),fn=pdf&&b.name?b.name:name;
+      const im=pdf?chip(b):h('img',{class:'th'});if(pdf)im.onpointerenter=()=>urlOf(b).catch(()=>{});else show(im,b);im.title='Drag into WhatsApp';im.draggable=true;
+      im.ondragstart=e=>{const u=urls.get(b.f);if(!u){e.preventDefault();return toast('Still loading, try again in a moment')}e.dataTransfer.setData('DownloadURL',(pdf?'application/pdf':b.type||'image/png')+':'+fn+':'+u)};
+      s.append(h('div',{class:'ti'},im,pdf?h('button',{onclick:async()=>{try{const a=h('a',{href:await urlOf(b),download:fn});document.body.append(a);a.click();a.remove()}catch(e){toast('Could not download: '+await netErr(e),1)}}},'Download'):''));
+    });
+    c.append(s);
+  }
+  const bt=h('div',{class:'row'});
+  bt.append(h('button',{onclick:async()=>{p.show=!p.show;await save();render();touch(p.gid)}},p.show?'Hide from page':'Show on page'),
+    h('button',{onclick:()=>{cur=p.gid;draft={...p,images:[...p.images]};render();scrollTo(0,0)}},'Edit'),
+    copyTo(p,g),
+    h('button',{class:'x',onclick:async()=>{if(!confirm('Delete this post?'))return;S.posts=S.posts.filter(x=>x!==p);await save();render();touch(p.gid)}},'Delete'));
+  c.append(bt);return c;
+}
+/* "Copy to…": opens the post as an unsaved draft in another class */
+function copyTo(p,g){
+  const others=S.groups.filter(x=>x.id!==p.gid);if(!others.length)return '';
+  const sel=h('select',{title:'Copy this post to another class. It opens as a draft there, so you can change it before saving.'},h('option',{value:''},'Copy to…'));
+  const grp=(label,list)=>{if(list.length)sel.append(h('optgroup',{label},...list.map(x=>h('option',{value:x.id},x.name))))};
+  S.grades.forEach(gr=>grp(gr.name,others.filter(x=>x.grade===gr.id)));
+  grp(S.grades.length?'No grade':'Classes',others.filter(x=>!grade(x.grade)));
+  sel.onchange=()=>{const t=S.groups.find(x=>x.id===sel.value);if(!t)return;
+    cur=t.id;draft={title:p.title,text:p.text,images:[...p.images],when:today(),due:p.due||'',show:p.show,from:g?g.name:''};
+    render();scrollTo(0,0);toast('Copied to '+t.name+'. Edit it, then Save.')};
+  return sel;
+}
+
+/* ---------- preview: the class page as students will see it (saved posts + the one being written) ---------- */
+async function preview(g){
+  const dr=(draft.text.trim()||draft.images.length)&&draft.show?{...draft,id:draft.id||'draft',created:draft.created||Date.now()}:null;
+  const vis=S.posts.filter(p=>p.gid===g.id&&p.show&&!(dr&&p.id===dr.id));if(dr)vis.push(dr);vis.sort(ordNew);
+  const names=new Map(),all=vis.flatMap(p=>p.images);if(all.some(b=>!urls.has(b.f)))toast('Loading the preview…');
+  try{await Promise.all(all.map(async b=>names.set(b.f,await urlOf(b))))}catch(e){return toast('Could not load the images: '+await netErr(e),1)}
+  const fr=h('iframe',{sandbox:'allow-same-origin',title:'Page preview'});fr.srcdoc=buildPage(g,vis,names);
+  const close=()=>{ov.remove();document.removeEventListener('keydown',esc1)};
+  const esc1=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc1);
+  const sz=(phone)=>{ov.classList.toggle('phone',phone);bp.classList.toggle('on',phone);bc.classList.toggle('on',!phone)};
+  const bp=h('button',{onclick:()=>sz(true)},'📱 Phone'),bc=h('button',{onclick:()=>sz(false)},'💻 Computer');
+  const note=dr?(draft.id?'Includes your unsaved changes to this post.':'Includes the post you are writing (not saved yet).'):(draft.text.trim()||draft.images.length)&&!draft.show?'The post you are writing is not included: "Show on class web page" is off.':'';
+  const ov=h('div',{id:'pv',class:'phone',onclick:e=>{if(e.target===ov)close()}},
+    h('div',{class:'bar'},h('b',{},'Preview: '+g.name),h('span',{class:'mut',style:'font-size:13px'},'This is how students will see the page. '+note),
+      h('span',{style:'margin-left:auto'}),bp,bc,h('button',{class:'p',onclick:close},'Close')),fr);
+  document.body.append(ov);sz(true);
+}
+
+/* ---------- publishing to GitHub Pages ---------- */
+const stat={},tm={};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dk=p=>p.when||new Date(p.created).toISOString().slice(0,10);
+const ordNew=(a,b)=>dk(b).localeCompare(dk(a))||b.created-a.created;
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
+async function hash(b){const d=await crypto.subtle.digest('SHA-1',await b.arrayBuffer());return [...new Uint8Array(d)].slice(0,10).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function prep(b){ /* shrink photos to 1600px JPEG before upload; PDFs unchanged */
+  if(isPdf(b))return b;
+  const bm=await createImageBitmap(b),s=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+  c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+}
+async function api(m,repo,path,body,raw){
+  const r=await fetch('https://api.github.com/repos/'+set.owner+'/'+repo+path+(m==='GET'?'?t='+Date.now():''),{method:m,cache:'no-store',headers:{Authorization:'Bearer '+set.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+  if(r.status===404&&m==='GET')return null;
+  if(!r.ok){const msg=(await r.json().catch(()=>({}))).message||'';
+    if(r.status===401)throw new Error('the access token is wrong or has expired. Create a new one and paste it in Settings');
+    if(r.status===403&&/personal access token/i.test(msg))throw new Error('GitHub says the token is not allowed to change "'+repo+'". On GitHub, edit the token: Repository access must include "'+repo+'", and Permissions → Contents must be "Read and write"');
+    throw Object.assign(new Error(r.status+' '+msg),{status:r.status})}
+  return raw?r.blob():r.json();
+}
+function buildPage(g,vis,names){
+  const items=vis.map(p=>'<article>'+(p.title?'<h2 dir="auto">'+esc(p.title)+'</h2>':'')+(p.when||p.due?'<div class="d">'+(p.when?'<time>Posted · פורסם: '+esc(dmy(p.when))+'</time>':'')+(p.due?'<span class="due">Due by · להגשה עד: '+esc(dmy(p.due))+'</span>':'')+'</div>':'')+(p.text?'<p dir="auto">'+esc(p.text)+'</p>':'')+p.images.map(b=>isPdf(b)?'<a class="f" href="'+names.get(b.f)+'">PDF: '+esc(b.name||'document')+'</a>':'<img src="'+names.get(b.f)+'" alt="" loading="lazy">').join('')+'</article>').join('');
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>'+esc(g.name)+'</title><style>:root{color-scheme:light dark}body{font:17px/1.55 system-ui,"Segoe UI",Arial,sans-serif;max-width:720px;margin:0 auto;padding:16px}article{border:1px solid #8886;border-radius:10px;padding:14px;margin:16px 0}h1,h2{margin:.2em 0}.d{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px}time{opacity:.6}.due{font-weight:600;color:#c62828;background:#c6282818;border-radius:6px;padding:1px 8px}p{white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}img{max-width:100%;display:block;margin:10px 0;border-radius:6px}.f{display:inline-block;margin:6px 0;padding:8px 12px;border:1px solid #8888;border-radius:8px;text-decoration:none;color:inherit}header{display:flex;justify-content:space-between;align-items:center;gap:10px}button{font:inherit;font-size:15px;padding:6px 12px;border-radius:8px;border:1px solid #8888;background:transparent;color:inherit;cursor:pointer;white-space:nowrap}</style></head><body><header><h1 dir="auto">'+esc(g.name)+'</h1><button onclick="location.href=location.pathname+\'?r=\'+Date.now()">&#8635; Refresh · רענון</button></header>'+(items||'<p>No homework posted yet.</p>')+'</body></html>';
+}
+function say(gid,m,bad){stat[gid]={m,bad};const e=$('#stat');if(e&&cur===gid){e.textContent=m;e.style.color=bad?'var(--bad)':''}}
+const ready=()=>online&&!!set.repo;
+/* page file name per class, e.g. "Vav 1" -> "vav-1" (English letters/numbers only) */
+const HE={'א':'a','ב':'b','ג':'g','ד':'d','ה':'h','ו':'v','ז':'z','ח':'ch','ט':'t','י':'y','כ':'k','ך':'k','ל':'l','מ':'m','ם':'m','נ':'n','ן':'n','ס':'s','ע':'a','פ':'p','ף':'f','צ':'tz','ץ':'tz','ק':'k','ר':'r','ש':'sh','ת':'t'};
+const slugify=s=>{const r=String(s).replace(/[א-ת]/g,c=>HE[c]||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');return /^[0-9-]+$/.test(r)?'class-'+r:r};
+function uniqueSlug(g,want){const base=slugify(want??g.name)||'class';let s=base,i=2;while(S.groups.some(x=>x!==g&&x.slug===s))s=base+'-'+i++;return s}
+function pageUrl(g){const o=set.owner.toLowerCase(),r=set.repo,root=r.toLowerCase()===o+'.github.io';return 'https://'+o+'.github.io/'+(root?'':r+'/')+g.slug+'.html'}
+/* one publish at a time: every class shares the repository's files/ folder */
+const tasks=new Map();let pubbing=false;
+function enqueue(key,fn){tasks.set(key,fn);if(!pubbing)drain()}
+async function drain(){pubbing=true;try{while(tasks.size){const [k,fn]=tasks.entries().next().value;tasks.delete(k);await fn()}}finally{pubbing=false}}
+const publish=gid=>enqueue(gid,()=>pubOne(gid));
+const listFiles=async()=>{const ex=await api('GET',set.repo,'/contents/files');return new Map((Array.isArray(ex)?ex:[]).map(f=>[f.path,f.sha]))};
+/* delete files this class used before that no class uses now (never touches files the app didn't record) */
+async function sweep(old,have){const keep=new Set(S.groups.flatMap(x=>x.files||[]));for(const n of old)if(!keep.has(n)&&have.has(n))await api('DELETE',set.repo,'/contents/'+n,{message:'Remove file',sha:have.get(n)})}
+function netErr(e){return e.name!=='TypeError'?Promise.resolve(e.message):fetch('https://api.github.com/zen').then(()=>'GitHub is reachable, but the browser blocked the request (an extension or security software may be interfering)',()=>'cannot reach api.github.com (check the internet connection, a web filter or firewall, or an ad blocker)')}
+async function pubOne(gid){
+  if(saved!==ver){say(gid,'Saving first…');if(!await flush())return say(gid,'Not published: your changes are not saved yet. Publish again once they are.',1)}
+  let g=S.groups.find(x=>x.id===gid);if(!g)return;
+  if(!ready())return say(gid,'Finish the one-time setup in Settings first',1);
+  if(!g.slug)g.slug=uniqueSlug(g);
+  try{
+    say(gid,'Publishing…');const page=g.slug+'.html',C='/contents/';
+    const vis=S.posts.filter(p=>p.gid===gid&&p.show).sort(ordNew),names=new Map(),need=new Map();
+    for(const p of vis)for(const b of p.images){const n='files/'+b.f.slice(7).replace(/\.[^.]+$/,'')+(isPdf(b)?'.pdf':'.jpg');names.set(b.f,n);need.set(n,b)}
+    const html=buildPage(g,vis,names),have=await listFiles();
+    for(const [n,b] of need)if(!have.has(n)){say(gid,'Uploading '+n.slice(6)+'…');await putNew(set.repo,n,await prep(await bytes(b)))}
+    const cur0=await api('GET',set.repo,C+page);
+    await api('PUT',set.repo,C+page,{message:'Update '+g.name,content:await b64(new Blob([html],{type:'text/html'})),sha:cur0?.sha});
+    if(g.pub&&g.pub!==page){const o=await api('GET',set.repo,C+g.pub);if(o)await api('DELETE',set.repo,C+g.pub,{message:'Remove old page',sha:o.sha})}
+    g=S.groups.find(x=>x.id===gid); /* the data may have been reloaded meanwhile */
+    if(g){const old=g.files||[],now=[...need.keys()];if(g.pub!==page||JSON.stringify(old)!==JSON.stringify(now)){g.pub=page;g.files=now;await save()}await sweep(old,have)}
+    say(gid,'Published '+new Date().toLocaleTimeString()+'. The live page can take a minute or two to refresh.');
+    if(cur===gid)render();
+  }catch(e){say(gid,'Publish failed: '+await netErr(e),1)}
+}
+/* when a class is deleted, take its page (and images only it used) off the site */
+function unpublish(g){if(!g.pub||!ready())return;enqueue('del:'+g.id,async()=>{try{const o=await api('GET',set.repo,'/contents/'+g.pub);if(o)await api('DELETE',set.repo,'/contents/'+g.pub,{message:'Remove '+g.name,sha:o.sha});await sweep(g.files||[],await listFiles())}catch(e){toast('Could not remove '+g.name+"'s page from the site: "+await netErr(e),1)}})}
+function touch(gid){if(!S.auto||!ready()||!S.groups.some(x=>x.id===gid))return;clearTimeout(tm[gid]);say(gid,'Publishing in a moment…');tm[gid]=setTimeout(()=>publish(gid),1500)}
+function changeSlug(g){
+  const n=prompt('Page name for '+g.name+' (English letters, numbers and dashes):',g.slug);if(n==null)return;
+  const s=slugify(n);if(!s)return toast('Use English letters or numbers',1);
+  if(S.groups.some(x=>x!==g&&x.slug===s))return toast('Another class already uses "'+s+'"',1);
+  if(s===g.slug)return;g.slug=s;save();render();if(g.pub)publish(g.id);
+}
+function pubCard(g){
+  const c=h('div',{class:'card'},h('b',{},'Class web page'));
+  if(!ready()){c.append(h('div',{class:'row',style:'margin-top:6px'},h('span',{class:'mut'},'Publishing isn\'t set up yet. It\'s a one-time setup for all classes.'),h('button',{onclick:()=>go('set')},'Open Settings'),h('button',{onclick:()=>preview(g)},'👁 Preview page')));return c}
+  if(!g.slug){g.slug=uniqueSlug(g);save()}
+  const u=pageUrl(g),st=stat[g.id];
+  const sp=h('span',{id:'stat',class:'mut'},st?.m||(g.pub?'':'Not published yet'));if(st?.bad)sp.style.color='var(--bad)';
+  c.append(h('div',{class:'row',style:'margin-top:6px'},
+      h('a',{class:'btn',href:u,target:'_blank'},'Open page'),
+      h('a',{class:'btn',href:'https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=20&data='+encodeURIComponent(u),target:'_blank'},'QR code'),
+      h('button',{onclick:()=>preview(g)},'👁 Preview'),h('button',{class:'p',onclick:()=>publish(g.id)},'Publish now'),sp),
+    h('div',{class:'row mut',style:'margin-top:6px;font-size:13px'},'Address: ',h('span',{},u),h('button',{style:'font-size:12px;padding:1px 8px',onclick:()=>changeSlug(g)},'Change')));
+  return c;
+}
+/* ---------- back up / restore: one JSON file, same format as the original Class Poster; never includes the token ---------- */
+async function backup(){
+  const ids=new Map(),blobs={};let n=0;
+  toast('Collecting the images…');
+  const add=async r=>{const k=r.f+'|'+r.name;if(!ids.has(k)){const id='b'+(++n);ids.set(k,id);blobs[id]={type:r.type||'',name:r.name||'',data:await b64(await bytes(r))}}return ids.get(k)};
+  const grades=[];for(const g of S.grades){const images=[];for(const it of g.images)images.push({id:it.id,name:it.name,blob:await add(it.img)});grades.push({id:g.id,name:g.name,images})}
+  const posts=[];for(const p of S.posts){const {images,sent,...rest}=p;const im=[];for(const b of images)im.push(await add(b));posts.push({...rest,images:im})}
+  const groups=S.groups.map(({pub,files,repo,...g})=>g); /* publish records belong to the repository, not the backup */
+  const data={app:'class-poster',version:1,exported:new Date().toISOString(),grades,groups,posts,blobs};
+  const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})),download:'class-poster-backup-'+today()+'.json'});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  toast('Backup saved: '+S.grades.length+' grades, '+S.groups.length+' classes, '+S.posts.length+' posts, '+n+' images');
+}
+async function restore(file){
+  let d;try{d=JSON.parse(await file.text())}catch{d=null}
+  if(d?.app!=='class-poster'||!Array.isArray(d.groups))return toast('That file is not a Class Poster backup',1);
+  const when=d.exported?new Date(d.exported).toLocaleString():'an unknown date';
+  if(!confirm('Restore the backup from '+when+'?\n\nIt has '+(d.grades||[]).length+' grades, '+d.groups.length+' classes and '+(d.posts||[]).length+' posts.\n\nThis REPLACES all grades, classes, posts and library images, on every computer. Your Settings stay as they are.'))return;
+  const bl={};
+  for(const [id,x] of Object.entries(d.blobs||{})){const bin=atob(x.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);bl[id]=await ref(new Blob([u],{type:x.type}),x.name||'')}
+  S.grades=(d.grades||[]).map(g=>({id:g.id,name:g.name,images:(g.images||[]).filter(it=>bl[it.blob]).map(it=>({id:it.id,name:it.name,img:bl[it.blob]}))}));
+  S.groups=d.groups.map(({pub,files,...g})=>g);
+  S.posts=(d.posts||[]).map(p=>({...p,images:(p.images||[]).map(i=>bl[i]).filter(Boolean)}));
+  for(const k in stat)delete stat[k];
+  await save();draft=blank();go('all');
+  toast('Restored: '+S.grades.length+' grades, '+S.groups.length+' classes, '+S.posts.length+' posts');
+}
+function backupCard(){
+  const rf=h('input',{type:'file',accept:'.json,application/json',style:'display:none',onchange:()=>{if(rf.files[0])restore(rf.files[0]);rf.value=''}});
+  return h('div',{class:'card'},h('b',{},'Back up & restore'),
+    h('div',{class:'mut',style:'font-size:13px;margin:4px 0 10px'},'Everything is saved in the private repository, so you don\'t need this to switch computers. A backup file is an extra copy of all grades, classes, posts and images (not the token). You can also restore a backup made with the original Class Poster here.'),
+    h('div',{class:'row'},h('button',{class:'p',onclick:()=>backup().catch(e=>toast('Backup failed: '+e.message,1))},'⬇ Back up'),h('button',{onclick:()=>rf.click()},'⬆ Restore from backup…'),rf));
+}
+/* ---------- one-time copy from the original Class Poster, read-only: its own data is never changed ---------- */
+async function oldData(){
+  try{
+    if(!(await indexedDB.databases()).some(x=>x.name==='classposter'))return null;
+    const d=await new Promise((ok,no)=>{const r=indexedDB.open('classposter');r.onupgradeneeded=()=>r.transaction.abort();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+    try{return await new Promise((ok,no)=>{const q=d.transaction('k').objectStore('k').get('s');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error)})}finally{d.close()}
+  }catch{return null}
+}
+function moveCard(m){
+  const box=h('div');m.append(box);
+  oldData().then(o=>{if(!o||!(o.groups?.length||o.grades?.length))return;
+    const btn=h('button',{class:'p',onclick:async()=>{btn.disabled=true;btn.textContent='Copying…';
+      try{
+        const same=o.set&&(o.set.owner+'/'+o.set.repo).toLowerCase()===S.site.toLowerCase(),grades=[],posts=[];
+        for(const g of o.grades||[]){const images=[];for(const it of g.images||[])images.push({id:it.id,name:it.name,img:await ref(it.blob)});grades.push({id:g.id,name:g.name,images})}
+        for(const p of o.posts||[]){const {sent:_,...rest}=p,images=[];for(const b of p.images||[])images.push(await ref(b));posts.push({...rest,images})}
+        S.grades=grades;S.posts=posts;S.groups=(o.groups||[]).map(({pub,files,repo,...g})=>same?{...g,...(pub?{pub}:{}),...(files?{files}:{})}:g);S.auto=o.set?.auto!==false;
+        await save();go('all');toast('Copied. Keep this page open until it says "Saved" on the left.');
+      }catch(e){btn.disabled=false;btn.textContent='Try again';toast('Could not copy: '+e.message,1)}}},'Copy it here');
+    box.append(h('div',{class:'card setup'},h('b',{},'Bring in your existing classes?'),h('p',{},'The original Class Poster in this browser has '+(o.grades||[]).length+' grades, '+(o.groups||[]).length+' classes and '+(o.posts||[]).length+' posts. They will be copied to the private repository. The original keeps its own copy.'),
+      h('p',{class:'mut',style:'font-size:13px'},'Afterwards, publish only from this version. Both publish to the same class pages, so the original would overwrite them with older posts.'),btn))});
+}
+
+function settings(m){
+  const v={...set},reads=[];
+  const f=(l,k,t,ph)=>{const i=h('input',{type:t||'text',placeholder:ph||'',autocomplete:'off','data-k':k});i.value=v[k]||'';reads.push(()=>v[k]=i.value.trim());return h('label',{},h('div',{class:'mut'},l),i)};
+  const chk=h('span',{class:'mut'}),form=[f('GitHub organization (or username)','owner',0,'e.g. MenasheElisharEnglish'),f('Public repository (the class web pages)','repo',0,'e.g. homework'),f('Private repository (all your data)','data',0,'e.g. homework-data'),f('Access token','token','password','github_pat_...')];
+  const note=(t,c='')=>{chk.style.color=c;chk.textContent=t};
+  /* real write test: GitHub reports the account's access, not the token's */
+  const test=async(repo,label)=>{
+    note('Checking the '+label+' repository…');const r=await api('GET',repo,'');
+    if(!r)throw new Error('the '+label+' repository "'+set.owner+'/'+repo+'" was not found, or the token is not allowed to see it');
+    if(label==='private'&&!r.private)throw new Error('"'+repo+'" is a public repository, so anyone could read your drafts and images. Make it private on GitHub, or choose another one');
+    if(!r.permissions?.push)throw new Error('the token can see "'+repo+'" but cannot change it. Give it Contents: Read and write');
+    const tp='/contents/.connection-check.txt',ex=await api('GET',repo,tp);
+    const w=await api('PUT',repo,tp,{message:'Connection check',content:btoa(new Date().toISOString()),...(ex?{sha:ex.sha}:{})});
+    await api('DELETE',repo,tp,{message:'Connection check done',sha:w.content.sha});
+  };
+  const connect=async()=>{
+    reads.forEach(r=>r());
+    if(online&&saved!==ver&&!await flush())return note('✗ There are changes that are not saved yet. Wait for "Saved" on the left first.','var(--bad)');
+    const before=set,was=online;let tested=false;btn.disabled=true;online=false;
+    try{
+      if(!v.owner||!v.repo||!v.data||!v.token)throw new Error('fill in all four boxes first');
+      if(v.repo.toLowerCase()===v.data.toLowerCase())throw new Error('the public and private repositories must be two different ones');
+      set={...v};await test(set.data,'private');await test(set.repo,'public');
+      let pg;try{pg=await api('GET',set.repo,'/pages')}catch{}
+      await idbTx(o=>o.put(set,'set'));
+      note('Loading your data…');tested=true;const site=set.owner+'/'+set.repo;
+      await start();if(!online)return toast('The repositories are fine, but the data could not be loaded. Try again in a moment.',1);
+      if(S.site.toLowerCase()!==site.toLowerCase()){if(S.site)S.groups.forEach(g=>{delete g.pub;delete g.files});for(const k in stat)delete stat[k];S.site=site;await save()} /* a different public repository = nothing published there yet */
+      const warn=pg===null;go(warn?'set':'all');toast(warn?'Connected, but GitHub Pages is not turned on yet (step 2)':'✓ Connected',warn);
+    }catch(e){if(!tested){set=before;online=was}note('✗ '+await netErr(e),'var(--bad)')}
+    finally{btn.disabled=false}};
+  const btn=h('button',{class:'p',onclick:connect},online?'Save and reconnect':'Connect');
+  const signOut=async()=>{
+    if(!confirm((saved!==ver||await idbGet('pending')?'WARNING: some changes are NOT saved to GitHub yet and will be lost.\n\n':'')+'Sign out and remove the token from this computer?\n\nYour classes and posts stay safe in the private repository. You will need the token to connect again.'))return;
+    clearTimeout(saveT);online=false;saved=ver;await idbTx(o=>o.clear());location.reload()};
+  const au=h('input',{type:'checkbox',style:'width:auto'});au.checked=S.auto;au.onchange=()=>{S.auto=au.checked;save()};
+  const step=(n,t)=>h('li',{style:'margin:4px 0'},t);
+  m.append(h('h2',{},'Settings'),online?setupCard():'',
+    h('h3',{},online?'Connection':'Connect this computer'),h('div',{class:'mut'},'Once per computer. After that, your classes and posts load by themselves.'),
+    h('div',{class:'card'},...form.flatMap(x=>[x,h('div',{style:'height:8px'})]),
+      h('div',{class:'row',style:'margin-top:4px'},btn,chk),
+      online?h('label',{class:'row',style:'margin-top:12px'},au,'Publish automatically when I save, show, hide or delete a post'):''),
+    online?backupCard():'',
+    set.token?h('div',{class:'card'},h('b',{},'Leaving this computer?'),h('div',{class:'mut',style:'font-size:13px;margin:4px 0 10px'},'On a shared computer, sign out when you finish. This removes the token from this version of Class Poster. The original version, if used here, keeps its own.'),h('button',{class:'x',onclick:signOut},'Sign out and clear this computer')):'',
+    h('div',{class:'card'},h('b',{},'How to set it up (once)'),
+      h('ol',{style:'margin:6px 0 0;padding-left:20px'},
+        step(1,'On GitHub, create two repositories in your organization, ticking "Add a README file" for each: a public one for the class pages (for example "homework") and a PRIVATE one for your data (for example "homework-data"). If you already publish with Class Poster, keep that public one and only add the private one.'),
+        step(2,'In the public repository: Settings → Pages → Source: "Deploy from a branch", Branch: main, folder: / (root) → Save.'),
+        step(3,'Create a fine-grained token (your profile → Settings → Developer settings → Personal access tokens → Fine-grained tokens), or edit the one you have. Resource owner: the organization. Repository access: only these two repositories. Permissions: Contents → Read and write.'),
+        step(4,'Fill in the boxes above and click "Connect". Keep the token in a password manager: you need it once on each computer.')),
+      h('div',{class:'tip'},'Anyone who can use this browser profile could use the token to read and change both repositories. If a computer is lost, delete the token on GitHub and create a new one.')));
+  if(!set.owner)oldData().then(o=>{if(o?.set)for(const k of ['owner','repo','token']){const i=m.querySelector('[data-k='+k+']');if(i&&!i.value)i.value=o.set[k]||''}}); /* same browser as the original: fill in what it knows */
+}
+
+/* ---------- Settings → Grades & classes ---------- */
+let lastGrade='';
+function setupCard(){
+  const gi=h('input',{id:'setgi',placeholder:'e.g. Vav'}),ci=h('input',{id:'setci',placeholder:'e.g. Vav1'});
+  const gs=h('select',{title:'Grade for the new class'},h('option',{value:''},'No grade'),...S.grades.map(x=>h('option',{value:x.id},x.name)));
+  gs.value=grade(lastGrade)?lastGrade:(S.grades.length?S.grades[S.grades.length-1].id:'');
+  const addGr=async()=>{const n=gi.value.trim();if(!n)return gi.focus();
+    if(S.grades.some(x=>x.name.toLowerCase()===n.toLowerCase()))return toast('There is already a grade called "'+n+'"',1);
+    const gr={id:uid(),name:n,images:[]};S.grades.push(gr);lastGrade=gr.id;await save();render();toast('Grade "'+n+'" added. Now add its classes.');setTimeout(()=>$('#setci')?.focus())};
+  const addCl=async()=>{const n=ci.value.trim();if(!n)return ci.focus();
+    if(S.groups.some(x=>x.name.toLowerCase()===n.toLowerCase()))return toast('There is already a class called "'+n+'"',1);
+    const g={id:uid(),name:n};if(grade(gs.value))g.grade=gs.value;g.slug=uniqueSlug(g);S.groups.push(g);lastGrade=gs.value;await save();render();
+    toast('Class "'+n+'" added'+(grade(g.grade)?' to '+grade(g.grade).name:''));setTimeout(()=>$('#setci')?.focus())};
+  gi.onkeydown=e=>{if(e.key==='Enter')addGr()};ci.onkeydown=e=>{if(e.key==='Enter')addCl()};
+  const sum=[...S.grades.map(gr=>{const c=S.groups.filter(x=>x.grade===gr.id).map(x=>x.name);return gr.name+(c.length?' ('+c.join(', ')+')':' (no classes yet)')}),
+    ...(S.groups.some(x=>!grade(x.grade))?['No grade ('+S.groups.filter(x=>!grade(x.grade)).map(x=>x.name).join(', ')+')']:[])];
+  return h('div',{class:'card setup'},h('b',{},'Grades & classes'),
+    h('div',{class:'mut',style:'font-size:13px;margin-top:2px'},'Add a grade first (e.g. Vav), then its classes (Vav1, Vav2…). Classes in the same grade share a book-cover library. Press Enter to add.'),
+    h('div',{class:'addrow',style:'margin-top:10px'},h('span',{class:'l'},'New grade'),gi,h('button',{class:'p',onclick:addGr},'Add grade')),
+    h('div',{class:'addrow'},h('span',{class:'l'},'New class'),ci,h('span',{class:'mut'},'in grade'),gs,h('button',{class:'p',onclick:addCl},'Add class')),
+    sum.length?h('div',{class:'mut',style:'font-size:13px;margin-top:6px'},'You have: '+sum.join(' · ')):'');
+}
+
+(async()=>{try{set=(await idbGet('set'))||set}catch{toast('This browser is blocking storage, so the connection cannot be remembered',1)}start()})();
+</script>
+</body>
+</html>
